@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EHA Monitoring Backlog</title>
+  <title>Monitoring Backlog By EHA Tamalanrea DC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
@@ -153,7 +153,7 @@
       <!-- Pivot >72 Hours -->
       <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-base font-bold text-slate-800">Data Stuck Aging &gt;72 Hours</h3>
+          <h3 class="text-base font-bold text-slate-800">Data Stuck Aging &gt;48 Hours</h3>
           <div class="relative" id="dropdown72Wrap">
             <button type="button" onclick="toggleDropdown('dropdown72Menu')" class="border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 flex items-center gap-2">
               <i class="fa-solid fa-filter text-rose-600"></i>
@@ -190,7 +190,7 @@
       <!-- Pivot & Donat Packed -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h3 class="text-base font-bold text-slate-800 mb-3 italic">Counta Stuck Packed Inter DC &amp; HUB</h3>
+          <h3 class="text-base font-bold text-slate-800 mb-3 italic">Stuck Status Packed Inter DC &amp; HUB</h3>
           <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-lg">
             <table class="min-w-full text-xs text-right border-collapse">
               <thead class="sticky top-0 bg-slate-700 text-white">
@@ -209,7 +209,7 @@
         </div>
 
         <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
-          <h3 class="text-base font-bold text-slate-800 mb-3 italic">Counta Stuck Outer DC</h3>
+          <h3 class="text-base font-bold text-slate-800 mb-3 italic">Stuck Status Packed Outer DC</h3>
           <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 rounded-lg">
             <table class="min-w-full text-xs text-right border-collapse">
               <thead class="sticky top-0 bg-indigo-800 text-white">
@@ -244,23 +244,9 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
           <h3 class="text-base font-bold text-slate-800">Detail Data Resi Backlog</h3>
           <div class="flex flex-wrap gap-2 w-full md:w-auto items-center">
-            <select id="filterKategori" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
-              <option value="ALL">Semua Kategori Station</option>
-              <option value="FM/LM">FM/LM</option>
-              <option value="Inner DC">Inner DC</option>
-              <option value="Outer DC">Outer DC</option>
-            </select>
-            <select id="filterRange" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
-              <option value="ALL">Semua Range Aging</option>
-              <option value="< 1 Hari">&lt; 1 Hari</option>
-              <option value="1 - 2 Hari">1 - 2 Hari</option>
-              <option value="2 - 5 Hari">2 - 5 Hari</option>
-              <option value="5 - 10 Hari">5 - 10 Hari</option>
-              <option value="> 10 Hari">&gt; 10 Hari</option>
-            </select>
-            <select id="filterStatus" onchange="renderTable()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-white">
-              <option value="ALL">Semua New Status</option>
-            </select>
+            <details class="multi" id="filterKategori"><summary data-all="Semua Kategori Station">Semua Kategori Station</summary><div><label><input type="checkbox" value="FM/LM" onchange="renderTable()"> FM/LM</label><label><input type="checkbox" value="Inner DC" onchange="renderTable()"> Inner DC</label><label><input type="checkbox" value="Outer DC" onchange="renderTable()"> Outer DC</label></div></details>
+            <details class="multi" id="filterRange"><summary data-all="Semua Range Aging">Semua Range Aging</summary><div><label><input type="checkbox" value="&lt; 1 Hari" onchange="renderTable()"> &lt; 1 Hari</label><label><input type="checkbox" value="1 - 2 Hari" onchange="renderTable()"> 1 - 2 Hari</label><label><input type="checkbox" value="2 - 5 Hari" onchange="renderTable()"> 2 - 5 Hari</label><label><input type="checkbox" value="5 - 10 Hari" onchange="renderTable()"> 5 - 10 Hari</label><label><input type="checkbox" value="&gt; 10 Hari" onchange="renderTable()"> &gt; 10 Hari</label></div></details>
+            <details class="multi" id="filterStatus"><summary data-all="Semua New Status">Semua New Status</summary><div></div></details>
             <input type="text" id="searchResi" onkeyup="renderTable()" placeholder="Cari Shipment ID / Operator..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-full sm:w-52">
             <button type="button" onclick="downloadFilteredCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
               <i class="fa-solid fa-download"></i> Download CSV
@@ -806,14 +792,7 @@
           renderPackedPivotAndDonut(res.pivotPackedInnerHub || {}, 'pivotPackedInnerBody', 'pivotPackedInnerFoot', 'donutInnerChart', 'inner');
           renderPackedPivotAndDonut(res.pivotPackedOuter || {}, 'pivotPackedOuterBody', 'pivotPackedOuterFoot', 'donutOuterChart', 'outer');
 
-          const filterSelect = document.getElementById('filterStatus');
-          filterSelect.innerHTML = '<option value="ALL">Semua New Status</option>';
-          allStatuses.forEach(st => {
-            const opt = document.createElement('option');
-            opt.value = st;
-            opt.textContent = st;
-            filterSelect.appendChild(opt);
-          });
+          fillStatusFilter(allStatuses);
 
           renderTable();
           renderDailyComparison();
@@ -947,6 +926,7 @@
       const ctx = document.getElementById('statusPieChart').getContext('2d');
       if (statusPieInstance) statusPieInstance.destroy();
 
+      fitChart(ctx, entries.length);
       statusPieInstance = new Chart(ctx, {
         type: 'pie',
         data: {
@@ -962,7 +942,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } },
+            legend: { position: 'bottom', align: 'start', labels: { boxWidth: 10, font: { size: 11 }, generateLabels: countLegend } },
             tooltip: {
               callbacks: {
                 label: function(ctx) {
@@ -1018,6 +998,7 @@
       if (chartKey === 'inner' && donutInnerInstance) donutInnerInstance.destroy();
       if (chartKey === 'outer' && donutOuterInstance) donutOuterInstance.destroy();
 
+      fitChart(ctx, chartEntries.length);
       const chart = new Chart(ctx, {
         type: 'doughnut',
         data: {
@@ -1033,7 +1014,7 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } },
+            legend: { position: 'bottom', align: 'start', labels: { boxWidth: 10, font: { size: 11 }, generateLabels: countLegend } },
             tooltip: {
               callbacks: {
                 label: function(ctx) {
@@ -1230,15 +1211,15 @@
 
     function renderTable() {
       const tbody = document.getElementById('tableBody');
-      const fKat = document.getElementById('filterKategori').value;
-      const fRange = document.getElementById('filterRange').value;
-      const fStatus = document.getElementById('filterStatus').value;
+      const fKat = checkedValues('filterKategori');
+      const fRange = checkedValues('filterRange');
+      const fStatus = checkedValues('filterStatus');
       const search = document.getElementById('searchResi').value.toUpperCase().trim();
 
       filteredDetails = allDetails.filter(item => {
-        const matchKat = (fKat === 'ALL' || item.kategoriStation === fKat);
-        const matchRange = (fRange === 'ALL' || item.rangeAging === fRange);
-        const matchStatus = (fStatus === 'ALL' || item.status === fStatus);
+        const matchKat = (!fKat.length || fKat.includes(item.kategoriStation));
+        const matchRange = (!fRange.length || fRange.includes(item.rangeAging));
+        const matchStatus = (!fStatus.length || fStatus.includes(item.status));
         const matchSearch = (!search ||
           item.id.toUpperCase().includes(search) ||
           item.operator.toUpperCase().includes(search) ||
@@ -1361,6 +1342,39 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     }
+  </script>
+  <script>
+    function countLegend(chart) {
+      const data = chart.data.datasets[0].data;
+      const total = data.reduce((a, b) => a + b, 0);
+      return chart.data.labels.map((name, i) => ({
+        text: `${name}: ${data[i].toLocaleString('id-ID')} resi (${total ? (data[i] / total * 100).toFixed(1) : 0}%)`,
+        fillStyle: CHART_COLORS[i % CHART_COLORS.length], strokeStyle: '#fff',
+        hidden: !chart.getDataVisibility(i), index: i
+      }));
+    }
+    // tinggi grafik mengikuti jumlah baris legenda
+    function fitChart(ctx, n) { ctx.canvas.parentNode.style.height = (260 + n * 22) + 'px'; }
+    function checkedValues(id) {
+      const box = document.getElementById(id);
+      const values = [...box.querySelectorAll('input:checked')].map(i => i.value);
+      const title = box.querySelector('summary');
+      title.textContent = values.length ? `${title.dataset.all.replace('Semua ', '')}: ${values.length} dipilih` : title.dataset.all;
+      return values;
+    }
+    function fillStatusFilter(statuses) {
+      const list = document.querySelector('#filterStatus div');
+      list.innerHTML = '';
+      statuses.forEach(st => {
+        const label = document.createElement('label');
+        const input = Object.assign(document.createElement('input'), { type: 'checkbox', value: st, onchange: () => renderTable() });
+        label.append(input, ' ' + st);
+        list.appendChild(label);
+      });
+    }
+    document.addEventListener('click', e => {
+      document.querySelectorAll('details.multi[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+    });
   </script>
 </body>
 </html>
