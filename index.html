@@ -244,10 +244,43 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
           <h3 class="text-base font-bold text-slate-800">Detail Data Resi Backlog</h3>
           <div class="flex flex-wrap gap-2 w-full md:w-auto items-center">
-            <details class="multi" id="filterKategori"><summary data-all="Semua Kategori Station">Semua Kategori Station</summary><div><label><input type="checkbox" value="FM/LM" onchange="renderTable()"> FM/LM</label><label><input type="checkbox" value="Inner DC" onchange="renderTable()"> Inner DC</label><label><input type="checkbox" value="Outer DC" onchange="renderTable()"> Outer DC</label></div></details>
-            <details class="multi" id="filterRange"><summary data-all="Semua Range Aging">Semua Range Aging</summary><div><label><input type="checkbox" value="&lt; 1 Hari" onchange="renderTable()"> &lt; 1 Hari</label><label><input type="checkbox" value="1 - 2 Hari" onchange="renderTable()"> 1 - 2 Hari</label><label><input type="checkbox" value="2 - 5 Hari" onchange="renderTable()"> 2 - 5 Hari</label><label><input type="checkbox" value="5 - 10 Hari" onchange="renderTable()"> 5 - 10 Hari</label><label><input type="checkbox" value="&gt; 10 Hari" onchange="renderTable()"> &gt; 10 Hari</label></div></details>
-            <details class="multi" id="filterStatus"><summary data-all="Semua New Status">Semua New Status</summary><div></div></details>
-            <input type="text" id="searchResi" onkeyup="renderTable()" placeholder="Cari Shipment ID / Operator..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-full sm:w-52">
+            <div class="relative detail-filter" id="filterKategori" data-all="Semua Kategori Station">
+              <button type="button" onclick="toggleDetailFilter('filterKategori')" class="border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-blue-600"></i><span class="filter-label">Semua Kategori Station</span><i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+              <div class="filter-menu hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-2">
+                <div class="flex justify-between items-center px-2 py-1 border-b border-slate-100 mb-1 text-[11px]">
+                  <button type="button" onclick="setDetailFilter('filterKategori', true)" class="text-blue-600 font-semibold hover:underline">Pilih Semua</button>
+                  <button type="button" onclick="setDetailFilter('filterKategori', false)" class="text-slate-500 hover:underline">Kosongkan</button>
+                </div>
+                <div class="filter-list max-h-60 overflow-y-auto space-y-1 text-xs"><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="FM/LM" checked onchange="renderTable()"><span>FM/LM</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="Inner DC" checked onchange="renderTable()"><span>Inner DC</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="Outer DC" checked onchange="renderTable()"><span>Outer DC</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="-" checked onchange="renderTable()"><span>-</span></label></div>
+              </div>
+            </div>
+            <div class="relative detail-filter" id="filterRange" data-all="Semua Range Aging">
+              <button type="button" onclick="toggleDetailFilter('filterRange')" class="border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-blue-600"></i><span class="filter-label">Semua Range Aging</span><i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+              <div class="filter-menu hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-2">
+                <div class="flex justify-between items-center px-2 py-1 border-b border-slate-100 mb-1 text-[11px]">
+                  <button type="button" onclick="setDetailFilter('filterRange', true)" class="text-blue-600 font-semibold hover:underline">Pilih Semua</button>
+                  <button type="button" onclick="setDetailFilter('filterRange', false)" class="text-slate-500 hover:underline">Kosongkan</button>
+                </div>
+                <div class="filter-list max-h-60 overflow-y-auto space-y-1 text-xs"><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="&lt; 1 Hari" checked onchange="renderTable()"><span>&lt; 1 Hari</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="1 - 2 Hari" checked onchange="renderTable()"><span>1 - 2 Hari</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="2 - 5 Hari" checked onchange="renderTable()"><span>2 - 5 Hari</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="5 - 10 Hari" checked onchange="renderTable()"><span>5 - 10 Hari</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="&gt; 10 Hari" checked onchange="renderTable()"><span>&gt; 10 Hari</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="Tidak Diketahui" checked onchange="renderTable()"><span>Tidak Diketahui</span></label></div>
+              </div>
+            </div>
+            <div class="relative detail-filter" id="filterStatus" data-all="Semua New Status">
+              <button type="button" onclick="toggleDetailFilter('filterStatus')" class="border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-blue-600"></i><span class="filter-label">Semua New Status</span><i class="fa-solid fa-chevron-down text-[10px]"></i>
+              </button>
+              <div class="filter-menu hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-2">
+                <div class="flex justify-between items-center px-2 py-1 border-b border-slate-100 mb-1 text-[11px]">
+                  <button type="button" onclick="setDetailFilter('filterStatus', true)" class="text-blue-600 font-semibold hover:underline">Pilih Semua</button>
+                  <button type="button" onclick="setDetailFilter('filterStatus', false)" class="text-slate-500 hover:underline">Kosongkan</button>
+                </div>
+                <div class="filter-list max-h-60 overflow-y-auto space-y-1 text-xs"></div>
+              </div>
+            </div>
+            <input type="text" id="searchResi" oninput="clearTimeout(window.searchTimer); window.searchTimer = setTimeout(renderTable, 250)" placeholder="Cari Shipment ID / Operator..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-full sm:w-52">
             <button type="button" onclick="downloadFilteredCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
               <i class="fa-solid fa-download"></i> Download CSV
             </button>
@@ -1217,9 +1250,9 @@
       const search = document.getElementById('searchResi').value.toUpperCase().trim();
 
       filteredDetails = allDetails.filter(item => {
-        const matchKat = (!fKat.length || fKat.includes(item.kategoriStation));
-        const matchRange = (!fRange.length || fRange.includes(item.rangeAging));
-        const matchStatus = (!fStatus.length || fStatus.includes(item.status));
+        const matchKat = fKat.has(item.kategoriStation);
+        const matchRange = fRange.has(item.rangeAging);
+        const matchStatus = fStatus.has(item.status);
         const matchSearch = (!search ||
           item.id.toUpperCase().includes(search) ||
           item.operator.toUpperCase().includes(search) ||
@@ -1229,9 +1262,10 @@
 
       tbody.innerHTML = '';
       const limit = 500;
+      const rows = [];
       filteredDetails.slice(0, limit).forEach(item => {
         const isNotFound = item.status === 'Tidak Ditemukan';
-        tbody.innerHTML += `
+        rows.push(`
           <tr class="hover:bg-slate-50">
             <td class="px-3 py-2 font-mono font-semibold text-slate-800">${item.id}</td>
             <td class="px-3 py-2 ${isNotFound ? 'text-rose-600 font-bold' : 'text-slate-700'}">${item.status}</td>
@@ -1245,8 +1279,9 @@
             <td class="px-3 py-2 text-center text-slate-600">${item.monthly}</td>
             <td class="px-3 py-2 text-center font-bold text-emerald-700">${item.kategoriStation}</td>
           </tr>
-        `;
+        `);
       });
+      tbody.innerHTML = rows.join('');
 
       document.getElementById('tableCount').textContent =
         filteredDetails.length > limit
@@ -1357,23 +1392,38 @@
     function fitChart(ctx, n) { ctx.canvas.parentNode.style.height = (260 + n * 22) + 'px'; }
     function checkedValues(id) {
       const box = document.getElementById(id);
-      const values = [...box.querySelectorAll('input:checked')].map(i => i.value);
-      const title = box.querySelector('summary');
-      title.textContent = values.length ? `${title.dataset.all.replace('Semua ', '')}: ${values.length} dipilih` : title.dataset.all;
+      const all = box.querySelectorAll('input');
+      const values = new Set([...all].filter(i => i.checked).map(i => i.value));
+      box.querySelector('.filter-label').textContent = values.size === all.length ? box.dataset.all : `${values.size} dipilih`;
       return values;
     }
     function fillStatusFilter(statuses) {
-      const list = document.querySelector('#filterStatus div');
+      const list = document.querySelector('#filterStatus .filter-list');
       list.innerHTML = '';
       statuses.forEach(st => {
         const label = document.createElement('label');
-        const input = Object.assign(document.createElement('input'), { type: 'checkbox', value: st, onchange: () => renderTable() });
-        label.append(input, ' ' + st);
+        label.className = 'flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer';
+        const input = Object.assign(document.createElement('input'), { type: 'checkbox', value: st, checked: true, onchange: () => renderTable() });
+        const text = document.createElement('span');
+        text.textContent = st;
+        label.append(input, text);
         list.appendChild(label);
       });
     }
+    function toggleDetailFilter(id) {
+      document.querySelectorAll('.detail-filter').forEach(f => {
+        const menu = f.querySelector('.filter-menu');
+        if (f.id === id) menu.classList.toggle('hidden'); else menu.classList.add('hidden');
+      });
+    }
+    function setDetailFilter(id, checked) {
+      document.querySelectorAll(`#${id} input`).forEach(i => { i.checked = checked; });
+      renderTable();
+    }
     document.addEventListener('click', e => {
-      document.querySelectorAll('details.multi[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+      document.querySelectorAll('.detail-filter').forEach(f => {
+        if (!f.contains(e.target)) f.querySelector('.filter-menu').classList.add('hidden');
+      });
     });
   </script>
 </body>

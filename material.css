@@ -54,10 +54,9 @@ tfoot{background:#F0F4F9!important;color:var(--ink)!important}
 .bg-emerald-100{background-color:var(--green)!important;color:var(--on-green)!important}
 thead,thead tr,thead th{color:var(--ink)!important}
 
-/* Filter centang */
-.multi{position:relative;font-size:12px}
-.multi summary{cursor:pointer;list-style:none;border:1px solid #747775;border-radius:8px;padding:6px 12px;background:#fff}
-.multi summary::after{content:" ▾"}
-.multi div{position:absolute;z-index:30;top:calc(100% + 4px);left:0;min-width:200px;max-height:260px;overflow:auto;background:#fff;border-radius:8px;box-shadow:var(--lift);padding:6px 0}
-.multi label{display:flex;gap:8px;align-items:center;padding:6px 12px;cursor:pointer}
-.multi label:hover{background:#F0F4F9}
+/* Filter detail */
+@media (max-width:640px){
+  .detail-filter{width:100%}
+  .detail-filter>button{width:100%;justify-content:space-between}
+  .detail-filter .filter-menu{width:100%}
+}
