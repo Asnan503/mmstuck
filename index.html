@@ -70,7 +70,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <label class="block text-sm font-bold text-slate-800 mb-0.5">Tahap 2: Upload Data Update Status Facility (.csv)</label>
-            <p class="text-xs text-slate-500">Pilih <b>beberapa file CSV sekaligus</b> (pemisah koma <code>,</code>, struktur sama, maks. 3MB/file).</p>
+            <p class="text-xs text-slate-500">Pilih <b>beberapa file CSV sekaligus</b> (pemisah koma <code>,</code>, struktur sama, ukuran file tidak dibatasi aplikasi).</p>
             <p id="statusFileCount" class="text-xs text-emerald-700 font-semibold mt-1 hidden"></p>
           </div>
           <input type="file" id="fileStatus" accept=".csv,text/csv" multiple onchange="checkFiles()" class="block text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer">
@@ -464,7 +464,6 @@
   </main>
 
   <script>
-    const MAX_CSV_BYTES = 3 * 1024 * 1024;
     const CHART_COLORS = [
       '#A8C7FA', '#F6AEA9', '#FDE293', '#A8DAB5', '#D7AEFB',
       '#A1E4F2', '#FDCFA8', '#FDB9D8', '#B9E6D3', '#C5CAE9',
@@ -589,10 +588,6 @@
 
     function readCSVFile(file) {
       return new Promise((resolve, reject) => {
-        if (file.size > MAX_CSV_BYTES) {
-          reject(new Error(`Ukuran file "${file.name}" melebihi batas 3MB.`));
-          return;
-        }
         const reader = new FileReader();
         reader.onload = function(e) {
           try {
