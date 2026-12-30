@@ -26,7 +26,7 @@
       withSuccessHandler: f => runner(f, fail),
       withFailureHandler: f => runner(ok, f),
       saveAllData: (masterRows, statusRows) => run('saveAllData', { masterRows, statusRows }),
-      getBacklogData: () => run('getBacklogData')
+      getBacklogData: sources => run('getBacklogData', { sources })
     };
   }
   window.google = { script: { run: runner(() => {}, e => alert(e)) } };

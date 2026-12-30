@@ -60,3 +60,8 @@ thead,thead tr,thead th{color:var(--ink)!important}
   .detail-filter>button{width:100%;justify-content:space-between}
   .detail-filter .filter-menu{width:100%}
 }
+
+/* Tombol pilih file: seragam biru */
+input[type=file]{font-size:14px;color:var(--muted);cursor:pointer}
+input[type=file]::file-selector-button{margin-right:16px;padding:8px 16px;border:0!important;border-radius:999px!important;background:#0B57D0!important;color:#fff!important;font:500 12px var(--font);cursor:pointer}
+input[type=file]:hover::file-selector-button{background:#0842A0!important}
