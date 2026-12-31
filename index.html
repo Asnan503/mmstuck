@@ -41,17 +41,9 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <label class="block text-sm font-bold text-slate-800 mb-0.5">Tahap 1: Upload Master Data MM Backlog (.xlsx)</label>
-            <p class="text-xs text-slate-500">Membaca kolom <b>Shipmemt ID</b>, menghapus duplikat, dan membagi per 10.000 ID (gabungan dengan file Stuck &gt;48 Hours).</p>
+            <p class="text-xs text-slate-500">Membaca kolom <b>Shipmemt ID</b>, menghapus duplikat, dan membagi per 3.000 ID.</p>
           </div>
           <input type="file" id="fileMaster" accept=".xlsx, .xls" onchange="handleMasterSelect()" class="block text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer">
-        </div>
-
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mt-3">
-          <div>
-            <label for="file48" class="block text-sm font-bold text-slate-800 mb-0.5">Import Stuck &gt;48 Hours (.xlsx)</label>
-            <p class="text-xs text-slate-500">Opsional. Digabung dengan Master berdasarkan Shipment ID, duplikat dibuang.</p>
-          </div>
-          <input type="file" id="file48" accept=".xlsx" onchange="handleMasterSelect()" class="block text-sm text-slate-600 cursor-pointer">
         </div>
 
         <div id="batchContainer" class="hidden mt-4 pt-4 border-t border-blue-200">
@@ -94,20 +86,10 @@
     <!-- Dashboard -->
     <div id="dashboardSection" class="hidden space-y-6">
 
-      <div class="relative detail-filter" id="filterSource">
-        <button type="button" onclick="toggleDetailFilter('filterSource')" class="border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 flex items-center gap-2">
-          <i class="fa-solid fa-filter text-blue-600"></i><span class="filter-label">Sumber Data: Semua</span><i class="fa-solid fa-chevron-down text-[10px]"></i>
-        </button>
-        <div class="filter-menu hidden absolute left-0 mt-1.5 w-64 bg-white border border-slate-200 rounded-xl shadow-lg z-30 p-2 text-xs">
-          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="MM Backlog" checked><span>MM Backlog</span></label><label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer"><input type="checkbox" value="&gt; 48 Hours" checked><span>&gt; 48 Hours data</span></label>
-          <button type="button" onclick="applySourceFilter()" class="w-full mt-2 bg-blue-600 text-white px-3 py-1.5 font-semibold">Terapkan</button>
-        </div>
-      </div>
-
       <!-- KPI Cards -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-slate-800">
-          <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Total Resi Backlog</p>
+          <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Total Resi MM Backlog</p>
           <p id="kpiTotal" class="text-3xl font-extrabold text-slate-800 mt-1">0</p>
         </div>
         <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-500">
@@ -637,9 +619,7 @@
       }
 
       try {
-        const file48 = document.getElementById('file48').files[0];
-        const masterRaw = await readExcelFile(masterInput.files[0]);
-        const rows = mergeSources(masterRaw, file48 ? await readExcelFile(file48) : []);
+        const rows = await readExcelFile(masterInput.files[0]);
         cachedMasterRows = rows;
         if (!rows || rows.length < 2) {
           batchContainer.classList.add('hidden');
@@ -669,7 +649,7 @@
         }
 
         const dupRemoved = totalRaw - uniqueIds.length;
-        const BATCH_SIZE = 10000;
+        const BATCH_SIZE = 3000;
         const totalBatches = Math.ceil(uniqueIds.length / BATCH_SIZE);
         batchMetaInfo.textContent = `${uniqueIds.length.toLocaleString('id-ID')} ID unik (${dupRemoved.toLocaleString('id-ID')} duplikat dihapus) • ${totalBatches} Batch`;
 
@@ -764,8 +744,7 @@
       document.getElementById('loading').classList.remove('hidden');
 
       try {
-        if (!cachedMasterRows) throw new Error('File Master / >48 Hours belum selesai dibaca atau tidak valid.');
-        const rawMasterRows = cachedMasterRows;
+        const rawMasterRows = cachedMasterRows || await readExcelFile(masterFile);
         const masterRows = dedupeMasterRows(rawMasterRows).rows;
 
         let combinedStatusRows = [];
@@ -850,7 +829,7 @@
           document.getElementById('loading').classList.add('hidden');
           showMessage('Gagal memuat report: ' + err, true);
         })
-        .getBacklogData(selectedSources());
+        .getBacklogData();
     }
 
     function buildStatusChecklists(statuses) {
@@ -1395,59 +1374,6 @@
     }
   </script>
   <script>
-    function selectedSources() {
-      return [...document.querySelectorAll('#filterSource input:checked')].map(i => i.value);
-    }
-    function applySourceFilter() {
-      const picked = selectedSources();
-      if (!picked.length) { alert('Centang minimal satu sumber data.'); return; }
-      document.querySelector('#filterSource .filter-label').textContent =
-        'Sumber Data: ' + (picked.length === 2 ? 'Semua' : picked[0]);
-      document.querySelector('#filterSource .filter-menu').classList.add('hidden');
-      loadDashboard();
-    }
-    // Gabung Master dan >48 Hours per Shipment ID, dengan kolom "Sumber Data"
-    function mergeSources(master, extra) {
-      const norm = h => String(h).toLowerCase().replace(/[\u00A0_]/g, ' ').trim();
-      const groups = [['shipmemt id','shipment id','resi','awb','tracking','order id'], ['latest pickup time','pickup time','latest time'],
-        ['destination station','dest station','destination'], ['aging time','aging'], ['latest operator','operator'], ['latest workstation','workstation'], ['soc receive timestamp']];
-      const find = (heads, keys) => {
-        for (const k of keys) { const i = heads.indexOf(k); if (i !== -1) return i; }
-        return heads.findIndex(h => keys.some(k => h.includes(k)));
-      };
-      const header = [...master[0]];
-      const heads = header.map(norm);
-      const idCol = Math.max(0, find(heads, groups[0]));
-      const srcCol = header.push('Sumber Data') - 1;
-      const byId = new Map();
-      const add = (row, source) => {
-        const key = normalizeIdKeyClient(String(row[idCol] || ''));
-        if (!key) return;
-        const old = byId.get(key);
-        if (!old) { row[srcCol] = source; byId.set(key, row); return; }
-        row.forEach((v, i) => { if (i !== srcCol && !old[i]) old[i] = v; });
-        if (!old[srcCol].includes(source)) old[srcCol] += '|' + source;
-      };
-      master.slice(1).forEach(r => add([...r], 'MM Backlog'));
-      if (extra.length > 1) {
-        const eHeads = extra[0].map(norm);
-        const map = new Map();
-        groups.forEach((keys, g) => {
-          const from = find(eHeads, keys);
-          if (from === -1) return;
-          let to = g === 0 ? idCol : find(heads, keys);
-          if (to === -1) { to = header.push(extra[0][from]) - 1; heads[to] = eHeads[from]; }
-          map.set(from, to);
-        });
-        if (![...map.values()].includes(idCol)) throw new Error('Kolom Shipment ID tidak ditemukan di file >48 Hours.');
-        extra.slice(1).forEach(r => {
-          const row = [];
-          map.forEach((to, from) => { row[to] = r[from]; });
-          add(row, '> 48 Hours');
-        });
-      }
-      return [header, ...[...byId.values()].map(r => header.map((_, i) => r[i] ?? ''))];
-    }
     function countLegend(chart) {
       const data = chart.data.datasets[0].data;
       const total = data.reduce((a, b) => a + b, 0);
